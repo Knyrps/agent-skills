@@ -68,6 +68,7 @@ export class WsConn extends EventEmitter {
 // Complete a server-side upgrade. Returns the connection, or null if the request was rejected.
 export function acceptUpgrade(req, socket, head) {
   const key = req.headers['sec-websocket-key'];
+  socket.on('error', () => socket.destroy());
   if (!key || (req.headers.upgrade || '').toLowerCase() !== 'websocket') { socket.destroy(); return null; }
   const accept = crypto.createHash('sha1').update(key + GUID).digest('base64');
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
@@ -78,6 +79,9 @@ export function acceptUpgrade(req, socket, head) {
 }
 
 export function rejectUpgrade(socket, status = '403 Forbidden') {
+  // The client often resets the connection as soon as it reads the refusal; without a listener that
+  // ECONNRESET is an unhandled 'error' event and ends the bridge.
+  socket.on('error', () => socket.destroy());
   socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
 }
 
