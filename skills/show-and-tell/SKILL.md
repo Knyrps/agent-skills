@@ -196,10 +196,20 @@ The user can send at any time. You hear it through a **watcher**, a background s
 
 Every item in `actions` has a `type` (and `step` while a tour runs).
 
-**Answer where the user asked.** The user who writes, marks or records in the panel is looking at the panel:
-reply with `say({ text })` (Markdown; shell-only hosts: `node "<skill>/bridge" say --session <id> -` with the
-text on stdin, the id is in the watcher command). The panel shows "Thinking…" until you do. In your own chat
-add one line at most ("Answered in the panel."). Questions asked in your chat are answered in your chat.
+**Answer in both places, always.** Every message, mark or recording the user sends from the panel gets the same
+answer twice:
+
+1. In the panel with `say({ text })` (Markdown; shell-only hosts: `node "<skill>/bridge" say --session <id> -`
+   with the text on stdin, the id is in the watcher command). The panel shows "Thinking…" until you do.
+2. In your own chat, in exactly this format:
+
+   ```
+   user question: <what the user sent, quoted or briefly summarised for marks and recordings>
+   ---
+   <your answer>
+   ```
+
+Never answer only one of the two. Questions asked in your chat are answered in your chat only.
 
 - `question`: a message (`text`).
 - `annotation`: the user marked the page ("Annotate": a click marks an element, dragging draws) and wrote

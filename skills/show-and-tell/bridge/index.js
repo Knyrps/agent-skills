@@ -230,7 +230,8 @@ async function runMcp() {
       select: { type: 'boolean', description: 'waitForNew: also make the new tab the working tab' },
     } } },
     { name: 'say', description: 'Reply to the user in the show-and-tell side panel\'s conversation (Markdown). Use it to answer '
-      + 'what the user sent from the panel (messages, marks, recordings): they are looking at the panel, not at your chat.',
+      + 'what the user sent from the panel (messages, marks, recordings). ALWAYS also give the same answer in your chat, '
+      + 'formatted as "user question: <what they sent>\\n---\\n<answer>". Never answer only one of the two.',
     inputSchema: { type: 'object', required: ['text'], properties: { text: { type: 'string', description: 'Markdown: paragraphs, lists, **bold**, `code`, code blocks, links' } } } },
     { name: 'request_demo', description: 'Ask the user to show something in the page ("Show me where you would expect the filter"). '
       + 'The panel shows the prompt and starts recording; the user acts, stops and sends. Then wait: you get a recording action '

@@ -305,10 +305,13 @@ export function startOwner({ standalone = false } = {}) {
       if (!deliveries.size && keep.length === queue.length) return;
       queue = keep;
       persist();
-      setWaiters(() => { for (const [w, actions] of deliveries) { clearTimeout(w.timer); json(w.res, 200, { actions }); waiters.delete(w); } });
+      const asks = actions => actions.some(a => ['question', 'annotation', 'recording'].includes(a.type));
+      const reply = 'Answer BOTH with say (side panel) AND in your chat, there formatted as '
+        + '"user question: <what the user sent>\n---\n<answer>". Never only one of the two.';
+      setWaiters(() => { for (const [w, actions] of deliveries) { clearTimeout(w.timer); json(w.res, 200, asks(actions) ? { actions, reply } : { actions }); waiters.delete(w); } });
       // The user's message reached a session: the panel shows it thinking until it replies there.
       for (const [w, actions] of deliveries) {
-        if (w.session && actions.some(a => ['question', 'annotation', 'recording'].includes(a.type))) broadcast({ cmd: 'thinking', session: w.session, ts: Date.now() });
+        if (w.session && asks(actions)) broadcast({ cmd: 'thinking', session: w.session, ts: Date.now() });
       }
     }
 
