@@ -283,8 +283,12 @@ function sessionTab(m, { create = true } = {}) {
     const front = await activeTab();
     // Only a web page in front is taken over; browser pages (new tab, settings) get a tab of the session's own.
     let t = front && !owned.has(front.id) && /^https?:/.test(front.url) && front.groupId < 0 && !(await isLab(front.url)) ? front : null;
-    t ||= await chrome.tabs.create({ windowId: front?.windowId, active: true,
-      url: chrome.runtime.getURL('tab.html') + '?s=' + encodeURIComponent(m.session) + '&n=' + encodeURIComponent(m.sessionName || '') });
+    const url = chrome.runtime.getURL('tab.html') + '?s=' + encodeURIComponent(m.session) + '&n=' + encodeURIComponent(m.sessionName || '');
+    // With every window closed the browser keeps running, but tabs.create has no window to go to ("No current window").
+    const anyWindow = front || (await chrome.windows.getAll({ windowTypes: ['normal'] })).length;
+    t ||= anyWindow
+      ? await chrome.tabs.create({ windowId: front?.windowId, active: true, url })
+      : (await chrome.windows.create({ url, focused: true, state: 'maximized' })).tabs[0];
     const name = m.sessionName || 'agent', color = m.color || 'blue';
     await groupTab(t, name, color);
     map[m.session] = { tabId: t.id, tabs: [t.id], name, color };
