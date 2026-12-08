@@ -582,7 +582,11 @@ async function onBridge(m) {
   }
   if (m.cmd === 'hosts') return setHostState(m);
   if (m.cmd === 'lab') { const labUrl = String(m.url || LAB_DEFAULT); await S.set({ labUrl }); await chrome.storage.local.set({ labUrl }); await reloadFailedLabTabs(); return pinLab(); }
-  if (m.cmd === 'thinking') return serial(async () => { const { thinking = {} } = await S.get('thinking'); thinking[m.session] = m.ts; await S.set({ thinking }); });
+  if (m.cmd === 'thinking') return serial(async () => {
+    const { thinking = {} } = await S.get('thinking');
+    if (m.ts) thinking[m.session] = m.ts; else delete thinking[m.session];
+    await S.set({ thinking });
+  });
   if (m.cmd === 'say') {
     await serial(async () => { const { thinking = {} } = await S.get('thinking'); delete thinking[m.session]; await S.set({ thinking }); });
     return chatAgent(m.session, { kind: 'say', text: String(m.text || '') });

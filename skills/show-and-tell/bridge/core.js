@@ -418,6 +418,9 @@ export function startOwner({ standalone = false } = {}) {
         const sec = clamp(+url.searchParams.get('timeout') || 600, 1, 86400);
         const session = url.searchParams.get('session') || '';
         touch(session, url.searchParams.get('label'));
+        // Waiting again means the agent finished its turn, also when it answered in its own chat and not in the
+        // panel: the panel stops showing it thinking. (ts 0 clears it; older extensions read it as "not thinking".)
+        if (session) broadcast({ cmd: 'thinking', session, ts: 0 });
         const w = { res, session, timer: setTimeout(() => setWaiters(() => { waiters.delete(w); json(res, 200, { actions: [], timeout: true }); }), sec * 1000) };
         setWaiters(() => waiters.add(w));
         res.on('close', () => { clearTimeout(w.timer); setWaiters(() => waiters.delete(w)); });
